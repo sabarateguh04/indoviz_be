@@ -22,16 +22,35 @@ cd indoviz_be
 
 ### 2. Buat virtual environment
 
+Dibuat sekali aja per project (dari root folder `indoviz_be`):
+
 ```bash
 python -m venv venv
 ```
 
-Aktifkan:
+**Aktifkan** (wajib dilakukan tiap kali buka terminal baru sebelum kerja di
+project ini — venv otomatis OFF lagi tiap sesi terminal baru, itu normal):
 - **Windows (PowerShell)**: `venv\Scripts\activate`
 - **Windows (CMD)**: `venv\Scripts\activate.bat`
 - **Linux/Mac**: `source venv/bin/activate`
 
-Prompt terminal akan berubah ada `(venv)` di depan kalau berhasil.
+Prompt terminal akan berubah ada `(venv)` di depan kalau berhasil, contoh:
+```
+(venv) PS C:\...\indoviz_be>
+```
+Selama `(venv)` masih keliatan, semua `pip install` & `python ...` otomatis
+pakai environment ini, terisolasi dari Python global di komputer.
+
+**Kalau PowerShell menolak dengan error "execution of scripts is disabled"**,
+jalankan sekali ini (run as admin), lalu ulangi `venv\Scripts\activate`:
+```powershell
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+```
+
+**Buat matiin venv** (kalau sudah selesai / mau pindah ke project lain):
+```bash
+deactivate
+```
 
 ### 3. Install dependencies
 
@@ -46,11 +65,28 @@ File `yolov8n.pt` dan `yolov8s.pt` tidak ikut di-clone (di-`.gitignore`).
 **Kalau punya file model-nya**: copy manual `yolov8n.pt` dan `yolov8s.pt` ke
 folder root project ini (sejajar dengan `main.py`).
 
-**Kalau belum punya**: download otomatis dari Ultralytics —
+**Kalau belum punya**: download otomatis dari Ultralytics (jalankan dari
+root folder project ini, biar filenya nongkrong sejajar sama `main.py`) —
 
 ```bash
 python -c "from ultralytics import YOLO; YOLO('yolov8n.pt'); YOLO('yolov8s.pt')"
 ```
+
+**Pilihan model YOLOv8** (ganti sesuai spek GPU yang menjalankan server ini):
+
+| Model | Ukuran | Cocok buat |
+|---|---|---|
+| `yolov8n` | 6MB | Perangkat lemah (edge device/Raspberry Pi) |
+| `yolov8s` | 22MB | Real-time banyak stream sekaligus, GPU menengah |
+| `yolov8m` | ~50MB | **Rekomendasi kalau pakai GPU RTX 3060 ke atas** — akurasi lebih baik, tetap real-time buat 1-4 stream |
+| `yolov8l` | ~87MB | 1-2 stream, prioritas akurasi maksimal |
+
+Download model lain (misal `yolov8m`) dengan cara yang sama:
+```bash
+python -c "from ultralytics import YOLO; YOLO('yolov8m.pt')"
+```
+Lalu ganti baris load model di `detector.py`/`stream_manager.py` (biasanya
+`YOLO('yolov8n.pt')`) jadi `YOLO('yolov8m.pt')`.
 
 ### 5. Konfigurasi (kalau ada)
 
